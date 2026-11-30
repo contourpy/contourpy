@@ -69,6 +69,26 @@ def test_z_interp_log(
 
 
 @pytest.mark.parametrize("name", ["serial", "threaded"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_z_interp_log_close_values(name: str, reverse: bool) -> None:
+    low = 1.25
+    step = np.spacing(low)
+    row = [low, low + 2*step]
+    if reverse:
+        row.reverse()
+    z = np.asarray([row, row])
+    cont_gen = contour_generator(z=z, name=name, z_interp=ZInterp.Log, line_type=LineType.Separate)
+    lines = cont_gen.lines(low + step)
+    if TYPE_CHECKING:
+        lines = cast("cpy.LineReturn_Separate", lines)
+
+    assert len(lines) == 1
+    assert lines[0].shape == (2, 2)
+    # The logarithmic crossing is at the midpoint to floating-point precision.
+    assert_allclose(lines[0][:, 0], 0.5, atol=np.finfo(float).eps, rtol=0)
+
+
+@pytest.mark.parametrize("name", ["serial", "threaded"])
 def test_z_interp_log_saddle(name: str) -> None:
     x = y = np.asarray([-1.0, 1.0])
     z = np.asarray([[1.0, 100.0], [100.0, 1.0]])

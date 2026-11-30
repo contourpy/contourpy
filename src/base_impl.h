@@ -4,6 +4,7 @@
 #include "base.h"
 #include "converter.h"
 #include "util.h"
+#include <cmath>
 #include <iostream>
 
 namespace contourpy {
@@ -989,11 +990,17 @@ template <typename Derived>
 double BaseContourGenerator<Derived>::get_interp_fraction(double z0, double z1, double level) const
 {
     switch (_z_interp) {
-        case ZInterp::Log:
+        case ZInterp::Log: {
             // Equivalent to
             //   (log(z1) - log(level)) / (log(z1) - log(z0))
             // Same result obtained regardless of logarithm base.
+            const auto difference = z1 - z0;
+            if (std::abs(difference) < 0.5*z0) {
+                // Retain the relative differences before the ratios can round near one.
+                return std::log1p((z1 - level)/level) / std::log1p(difference/z0);
+            }
             return log(z1/level) / log(z1/z0);
+        }
         default:  // ZInterp::Linear
             return (z1 - level) / (z1 - z0);
     }
