@@ -16,9 +16,33 @@
 #include "line_type.h"
 #include "outer_or_hole.h"
 #include "z_interp.h"
+#include <mutex>
 #include <vector>
 
 namespace contourpy {
+
+// Holds a generator's mutex for the duration of a contouring call.  If it is contended the GIL is
+// released while waiting, so the thread that owns the mutex can still run Python code.
+class MarchLock
+{
+public:
+    explicit MarchLock(std::mutex& mutex)
+        : _mutex(mutex)
+    {
+        if (!_mutex.try_lock()) {
+            py::gil_scoped_release release;
+            _mutex.lock();
+        }
+    }
+
+    ~MarchLock() { _mutex.unlock(); }
+
+    MarchLock(const MarchLock&) = delete;
+    MarchLock& operator=(const MarchLock&) = delete;
+
+private:
+    std::mutex& _mutex;
+};
 
 template <typename Derived>
 class BaseContourGenerator : public ContourGenerator
@@ -210,6 +234,9 @@ private:
     bool _outer_offsets_into_points;  // Otherwise into line offsets.  Only used if _identify_holes.
     bool _nan_separated;              // Whether adjacent lines' points are separated by nans.
     unsigned int _return_list_count;
+
+    // Serialises the public contouring calls, which share the mutable state above.
+    std::mutex _march_mutex;
 };
 
 } // namespace contourpy
