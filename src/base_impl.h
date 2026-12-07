@@ -353,6 +353,7 @@ LineType BaseContourGenerator<Derived>::default_line_type()
 template <typename Derived>
 py::tuple BaseContourGenerator<Derived>::filled(double lower_level, double upper_level)
 {
+    MarchLock march_lock(_march_mutex);
     check_levels(lower_level, upper_level);
     pre_filled();
 
@@ -1921,6 +1922,7 @@ void BaseContourGenerator<Derived>::line(const Location& start_location, ChunkLo
 template <typename Derived>
 py::sequence BaseContourGenerator<Derived>::lines(double level)
 {
+    MarchLock march_lock(_march_mutex);
     pre_lines();
 
     _lower_level = _upper_level = level;
@@ -2328,6 +2330,7 @@ void BaseContourGenerator<Derived>::move_to_next_boundary_edge(
 template <typename Derived>
 py::list BaseContourGenerator<Derived>::multi_filled(const LevelArray levels)
 {
+    MarchLock march_lock(_march_mutex);
     check_levels(levels, true);
     pre_filled();
 
@@ -2348,6 +2351,7 @@ py::list BaseContourGenerator<Derived>::multi_filled(const LevelArray levels)
 template <typename Derived>
 py::list BaseContourGenerator<Derived>::multi_lines(const LevelArray levels)
 {
+    MarchLock march_lock(_march_mutex);
     check_levels(levels, false);
     pre_lines();
 
