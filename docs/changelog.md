@@ -18,6 +18,7 @@ Enhancements:
 
 Compatibility:
 
+- Raise the minimum supported versions to Python 3.12 and NumPy 2.0 ([#544](https://github.com/contourpy/contourpy/pull/544))
 - riscv64 support ([#521](https://github.com/contourpy/contourpy/pull/521), [#527](https://github.com/contourpy/contourpy/pull/527))
 - Pyodide support ([#538](https://github.com/contourpy/contourpy/pull/538), [#545](https://github.com/contourpy/contourpy/pull/545), [#565](https://github.com/contourpy/contourpy/pull/565))
 - iOS support ([#556](https://github.com/contourpy/contourpy/pull/556), [#557](https://github.com/contourpy/contourpy/pull/557))
