@@ -14,6 +14,7 @@ Enhancements:
 
 Compatibility:
 
+- Raise the minimum supported versions to Python 3.12 and NumPy 2.0 (#544)
 - riscv64 support (#521, #527)
 - Pyodide support (#538, #545, #565)
 - iOS support (#556, #557)
